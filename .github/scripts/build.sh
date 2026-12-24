@@ -1,11 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 export HOMEBREW_NO_AUTO_UPDATE=1
-export HOMEBREW_NO_INSTALL_UPGRADE=1
 export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
 export THEOS="$PWD/.ci-tools/theos"
-brew install make ldid-procursus dpkg gnu-sed libarchive openssl@3 zstd gnu-tar
+for formula in make automake gnu-sed libmd gpatch libplist dpkg libarchive openssl@3 zstd gnu-tar; do
+  if ! brew list --versions "$formula" >/dev/null 2>&1; then
+    brew install --ignore-dependencies "$formula"
+  fi
+done
 export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+mkdir -p .ci-tools
+git clone --depth 1 --branch v2.1.5-procursus8 https://github.com/ProcursusTeam/ldid .ci-tools/ldid
+make -C .ci-tools/ldid LIBCRYPTO_INCLUDES="-I$(brew --prefix openssl@3)/include" LIBCRYPTO_LIBS="-L$(brew --prefix openssl@3)/lib -lcrypto"
+export PATH="$PWD/.ci-tools/ldid:$PATH"
 xcodebuild -version
 uname -m
 bash .github/scripts/dependencies.sh
