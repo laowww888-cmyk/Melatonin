@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_INSTALL_UPGRADE=1
+export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
 export THEOS="$PWD/.ci-tools/theos"
 brew install make ldid-procursus dpkg gnu-sed libarchive openssl@3 zstd gnu-tar
 export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
